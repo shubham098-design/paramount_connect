@@ -1,0 +1,165 @@
+export const actionQueue = [
+  {
+    id: "signup-vikash",
+    title: "New signup: Vikash Verma (Mumbai)",
+    subtitle: "Waiting for referral code · 318 contacts synced",
+    action: "Generate Code",
+    route: "/referrals",
+  },
+  {
+    id: "share-amitabh",
+    title: "Credential share request: GST + PAN",
+    subtitle: "Amitabh Sen → Arup Enterprise",
+    action: "Approve / Reject",
+    route: "/shares",
+  },
+  {
+    id: "deal-eastern",
+    title: "Direct deal overlap: Eastern Chemtech",
+    subtitle: "Added by Rajesh Sharma · incentive flagged",
+    action: "Review",
+    route: "/clients",
+  },
+];
+
+export const referralRequests = [
+  {
+    id: "ref-1",
+    name: "Vikash Verma",
+    mobile: "+91 98201 44321",
+    email: "vikash.v@email.com",
+    city: "Mumbai",
+    contacts: 318,
+    requested: "10 min ago",
+  },
+  {
+    id: "ref-2",
+    name: "Sandeep Deshmukh",
+    mobile: "+91 94220 77812",
+    email: "sandeep.d@email.com",
+    city: "Pune",
+    contacts: 510,
+    requested: "34 min ago",
+  },
+  {
+    id: "ref-3",
+    name: "Harpreet Singh",
+    mobile: "+91 98140 55901",
+    email: "harpreet@email.com",
+    city: "Chandigarh",
+    contacts: 289,
+    requested: "1 hr ago",
+  },
+  {
+    id: "ref-4",
+    name: "Manoj Tiwari",
+    mobile: "+91 99350 12890",
+    email: "manoj@email.com",
+    city: "Lucknow",
+    contacts: 405,
+    requested: "2 hrs ago",
+  },
+];
+
+export const coordinators = [
+  {
+    id: "CRD-1042",
+    name: "Amitabh Sen",
+    city: "Mumbai",
+    status: "Verified",
+    mobile: "+91 98765 43210",
+    email: "amitabh.sen@email.com",
+    aadhaar: "XXXX XXXX 4912",
+    aadhaarStatus: "OTP Verified",
+    agreement: "Uploaded",
+    education: "Missing",
+  },
+  {
+    id: "CRD-1043",
+    name: "Rajesh Sharma",
+    city: "Delhi",
+    status: "Verified",
+    mobile: "+91 98765 43211",
+    email: "rajesh.sharma@email.com",
+    aadhaar: "XXXX XXXX 2387",
+    aadhaarStatus: "OTP Verified",
+    agreement: "Uploaded",
+    education: "Uploaded",
+  },
+  {
+    id: "CRD-1044",
+    name: "Neha Kulkarni",
+    city: "Ahmedabad",
+    status: "Pending docs",
+    mobile: "+91 98765 43212",
+    email: "neha.k@email.com",
+    aadhaar: "Not provided",
+    aadhaarStatus: "Missing",
+    agreement: "Uploaded",
+    education: "Missing",
+  },
+];
+
+export const clients = [
+  {
+    name: "Arup Enterprise",
+    coordinator: "Amitabh Sen",
+    location: "Noida",
+    package: "Chemical",
+    target: 50,
+    directDeal: "Clear",
+    call: "Done",
+  },
+  {
+    name: "Eastern Chemtech",
+    coordinator: "Rajesh Sharma",
+    location: "Haryana",
+    package: "Chemical",
+    target: 60,
+    directDeal: "Overlap - reduced incentive",
+    call: "Due in 3 days",
+  },
+  {
+    name: "Apex Packers",
+    coordinator: "Neha Kulkarni",
+    location: "Ahmedabad",
+    package: "Normal",
+    target: 30,
+    directDeal: "Clear",
+    call: "Scheduled",
+  },
+  {
+    name: "Sharma Enterprises",
+    coordinator: "Shubham",
+    location: "Haryana",
+    package: "Normal",
+    target: 20,
+    directDeal: "Clear",
+    call: "Due in 3 days",
+  },
+];
+
+export const shareRequests = [
+  {
+    id: "share-1",
+    coordinator: "Amitabh Sen",
+    code: "CRD-1042",
+    details: "Wants to share Company GST + PAN with Arup Enterprise",
+    time: "14 min ago",
+  },
+  {
+    id: "share-2",
+    coordinator: "Rajesh Sharma",
+    code: "CRD-1043",
+    details: "Wants to share GST + Bank A/C with Shivalik Polymers",
+    time: "1 hr ago",
+  },
+  {
+    id: "share-3",
+    coordinator: "Neha Kulkarni",
+    code: "CRD-1044",
+    details: "Wants to share Company Profile + GST with Apex Packers",
+    time: "3 hrs ago",
+  },
+];
+

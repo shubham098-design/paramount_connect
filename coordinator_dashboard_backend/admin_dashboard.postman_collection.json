@@ -1,0 +1,896 @@
+{
+  "info": {
+    "_postman_id": "a28702f2-4c8f-4fa2-9d8a-6c8b850af901",
+    "name": "PESI Admin Dashboard API",
+    "description": "Admin-only API collection for the React dashboard. Import this collection, set the collection variables, start the backend, then run Authentication > Admin login. Login and OTP verification save tokens automatically. List requests save the first returned record ID for follow-up requests. Use a local/test database: POST, PATCH, PUT and DELETE requests change data. Requests that issue referrals, send reminders, or send email triggers dispatch email through the configured SMTP provider.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "adminIdentifier",
+      "value": "",
+      "type": "string",
+      "description": "Existing active admin email, user ID, or mobile number"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string",
+      "description": "Password for the existing active admin account"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "Automatically saved after login or OTP verification"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string",
+      "description": "Automatically saved after login or OTP verification"
+    },
+    {
+      "key": "otpToken",
+      "value": "",
+      "type": "string",
+      "description": "Automatically saved when login requires admin OTP"
+    },
+    {
+      "key": "adminOtp",
+      "value": "",
+      "type": "string",
+      "description": "Development OTP is captured automatically; in production enter the OTP delivered to the admin"
+    },
+    {
+      "key": "coordinatorId",
+      "value": "64f000000000000000000001",
+      "type": "string",
+      "description": "Coordinator MongoDB ObjectId; the list request replaces it with the first result"
+    },
+    {
+      "key": "clientId",
+      "value": "64f000000000000000000002",
+      "type": "string",
+      "description": "Client MongoDB ObjectId; the list request replaces it with the first result"
+    },
+    {
+      "key": "shareId",
+      "value": "64f000000000000000000003",
+
+      "type": "string",
+      "description": "Share request MongoDB ObjectId; the list request replaces it with the first result"
+    },
+    {
+      "key": "referralId",
+      "value": "64f000000000000000000004",
+      "type": "string",
+      "description": "Referral MongoDB ObjectId; issuing a referral captures the returned ID"
+    },
+    {
+      "key": "directDealId",
+      "value": "64f000000000000000000005",
+      "type": "string",
+      "description": "Direct-deal MongoDB ObjectId; creating one captures the returned ID"
+    },
+    {
+      "key": "applicantEmail",
+      "value": "test@example.com",
+      "type": "string",
+      "description": "Test recipient email for issuing a manual referral"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "description": "Admin login, optional OTP verification, and token maintenance.",
+      "item": [
+        {
+          "name": "Admin login",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminIdentifier}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Requires an existing active admin account. If admin OTP is enabled, saves otpToken and the development OTP (when returned). Otherwise saves accessToken and refreshToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const data = body.data || {};",
+                  "  if (data.otpRequired) {",
+                  "    pm.collectionVariables.set('otpToken', data.otpToken || '');",
+                  "    if (data.developmentOtp) pm.collectionVariables.set('adminOtp', data.developmentOtp);",
+                  "  } else {",
+                  "    if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "    if (data.refreshToken) pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify admin OTP",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otpToken\": \"{{otpToken}}\",\n  \"otp\": \"{{adminOtp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/verify-otp",
+            "description": "In development, the login request may capture the returned development OTP automatically. In production, enter the received six-digit OTP in the adminOtp collection variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data || {};",
+                  "  if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "  if (data.refreshToken) pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current admin profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Confirms the saved bearer token belongs to a signed-in user."
+          }
+        },
+        {
+          "name": "Refresh tokens",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Rotates the refresh token and saves the returned token pair."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data || {};",
+                  "  if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "  if (data.refreshToken) pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Revokes the saved refresh token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('accessToken', '');",
+                  "  pm.collectionVariables.set('refreshToken', '');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard",
+      "item": [
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/dashboard/summary"
+          }
+        },
+        {
+          "name": "Action queue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/dashboard/action-queue"
+          }
+        },
+        {
+          "name": "Registration funnel",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/dashboard/funnel"
+          }
+        },
+        {
+          "name": "Admin health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Referrals",
+      "item": [
+        {
+          "name": "Referral requests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/referrals/requests?page=1&limit=20&status=pending"
+          }
+        },
+        {
+          "name": "Referral requests - sent",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/referrals/requests?page=1&limit=20&status=referral_sent"
+          }
+        },
+        {
+          "name": "Issue referral for coordinator",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/referrals/{{coordinatorId}}/issue",
+            "description": "Mutates referral records and sends the referral code by email. Use only with a real eligible coordinator in a test environment."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data || {};",
+                  "  if (data.id) pm.collectionVariables.set('referralId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue referral manually",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"9000000000\",\n  \"email\": \"{{applicantEmail}}\",\n  \"name\": \"Postman Test Applicant\",\n  \"city\": \"Delhi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/referrals",
+            "description": "Creates a referral and emails the code. Use a test recipient email and do not run against production."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json().data || {};",
+                  "  if (data.id) pm.collectionVariables.set('referralId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referral history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/referrals?page=1&limit=20&status=unused"
+          }
+        },
+        {
+          "name": "Revoke referral",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/referrals/{{referralId}}/revoke",
+            "description": "Only unused referrals can be revoked."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coordinators",
+      "item": [
+        {
+          "name": "List coordinators",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/coordinators?page=1&limit=20"
+          },
+          "description": "If any results are returned, saves the first coordinator ID for the detail and update requests."
+        },
+        {
+          "name": "Coordinator details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/coordinators/{{coordinatorId}}"
+          }
+        },
+        {
+          "name": "Update coordinator status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pending_referral\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/coordinators/{{coordinatorId}}/status"
+          }
+        },
+        {
+          "name": "Verify coordinator document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Verified in test environment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/coordinators/{{coordinatorId}}/documents/signed_agreement/verify"
+          }
+        },
+        {
+          "name": "Reject coordinator document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Please upload a clearer copy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/coordinators/{{coordinatorId}}/documents/educational_certificate/reject"
+          }
+        },
+        {
+          "name": "Download coordinator document",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/coordinators/{{coordinatorId}}/documents/signed_agreement/file",
+            "description": "Returns the document file; requires an existing uploaded document."
+          }
+        },
+        {
+          "name": "Send coordinator reminder",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/coordinators/{{coordinatorId}}/remind",
+            "description": "Sends an email reminder. Use only in a test environment with a test coordinator."
+          }
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const data = pm.response.json().data || {};",
+              "  if (Array.isArray(data.items) && data.items.length && data.items[0]._id) {",
+              "    pm.collectionVariables.set('coordinatorId', data.items[0]._id);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "List clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/clients?page=1&limit=20"
+          },
+          "description": "If any results are returned, saves the first client ID for detail and update requests."
+        },
+        {
+          "name": "Client details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/clients/{{clientId}}"
+          }
+        },
+        {
+          "name": "Update client direct-deal status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"clear\",\n  \"incentiveReduced\": false,\n  \"note\": \"Reviewed in test environment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/clients/{{clientId}}/direct-deal"
+          }
+        },
+        {
+          "name": "Update client call status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"callStatus\": \"scheduled\",\n  \"callScheduledAt\": \"2030-01-15T10:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/clients/{{clientId}}/call"
+          }
+        },
+        {
+          "name": "Update client proposal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposalStatus\": \"under_review\",\n  \"agreementStatus\": \"pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/clients/{{clientId}}/proposal"
+          }
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const data = pm.response.json().data || {};",
+              "  const client = data.client || (Array.isArray(data.items) && data.items[0]);",
+              "  if (client && client._id) pm.collectionVariables.set('clientId', client._id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Share requests",
+      "item": [
+        {
+          "name": "List pending share requests",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/shares?page=1&limit=20&status=pending"
+          },
+          "description": "If any results are returned, saves the first share request ID for approve/reject."
+        },
+        {
+          "name": "Approve share request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Approved for test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/shares/{{shareId}}/approve"
+          }
+        },
+        {
+          "name": "Reject share request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Please confirm the requested document\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/shares/{{shareId}}/reject"
+          }
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  const data = pm.response.json().data || {};",
+              "  if (Array.isArray(data.items) && data.items.length && data.items[0]._id) {",
+              "    pm.collectionVariables.set('shareId', data.items[0]._id);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email",
+      "item": [
+        {
+          "name": "Email trigger counts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/email/triggers"
+          }
+        },
+        {
+          "name": "Email missing-document reminder",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/email/triggers/missing_certificate/send",
+            "description": "Emails active coordinators with missing required documents. Use only with a test database."
+          }
+        },
+        {
+          "name": "Email call-due reminder",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/email/triggers/call_due/send",
+            "description": "Emails clients with follow-up calls due in the next three days. Use only with a test database."
+          }
+        },
+        {
+          "name": "Email delivery logs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/email/logs?page=1&limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company credentials",
+      "description": "Use fake values in development only. Reveal returns the decrypted credential.",
+      "item": [
+        {
+          "name": "List company credentials",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/company-credentials"
+          }
+        },
+        {
+          "name": "Create or update GST credential",
+          "request": {
+            "method": "PUT",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "label",
+                  "value": "Demo GST",
+                  "type": "text"
+                },
+                {
+                  "key": "value",
+                  "value": "DEMO-GST-29ABCDE1234F1Z5",
+                  "type": "text"
+                },
+                {
+                  "key": "coordinatorCanRequest",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/company-credentials/gst",
+            "description": "Postman sets the multipart boundary automatically. Uses a fake development credential; do not send real credential values through shared Postman workspaces."
+          }
+        },
+        {
+          "name": "Reveal GST credential",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/company-credentials/gst/reveal",
+            "description": "Returns the decrypted credential value. Do not use real credentials in shared Postman workspaces."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Direct deals",
+      "item": [
+        {
+          "name": "List direct deals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/direct-deals?page=1&limit=20&search="
+          }
+        },
+        {
+          "name": "Create direct deal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Postman Demo Company\",\n  \"mobile\": \"9000000000\",\n  \"note\": \"Test record; safe to remove\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/direct-deals",
+            "description": "Creates a database record. Uses a fictional test mobile; do not use real personal data."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const item = (pm.response.json().data || {}).item;",
+                  "  if (item && item._id) pm.collectionVariables.set('directDealId', item._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update direct deal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Updated by Postman test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/direct-deals/{{directDealId}}"
+          }
+        },
+        {
+          "name": "Delete direct deal",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/direct-deals/{{directDealId}}",
+            "description": "Permanently deletes the selected direct-deal test record."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get admin settings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/settings"
+          }
+        },
+        {
+          "name": "Update admin settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maxOperatingStates\": 4,\n  \"conferenceCallDays\": 15,\n  \"adminOtpRequired\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/settings",
+            "description": "Changes shared application settings. Set values appropriate for your test environment."
+          }
+        }
+      ]
+    }
+  ]
+}

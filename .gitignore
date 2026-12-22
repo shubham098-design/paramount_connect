@@ -1,0 +1,28 @@
+# Local configuration and credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/*.jks
+**/*.keystore
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*private_key*
+**/key.properties
+**/local.properties
+
+# Generated build and dependency files
+**/node_modules/
+**/.dart_tool/
+**/.gradle/
+**/.idea/
+**/.flutter-plugins-dependencies
+**/build/
+**/dist/
+**/coverage/
+
+# Local data and logs
+**/uploads/**
+!**/uploads/.gitkeep
+**/*.log
